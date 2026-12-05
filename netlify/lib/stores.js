@@ -2,7 +2,7 @@
    - "books":  the PDF/EPUB files, key = file name (uploaded by
                scripts/upload-books.mjs from ~/Desktop/nava-libri/releases).
    - "orders": one JSON record per paid Checkout Session, key = session id.
-               No personal data: the buyer's email stays in Stripe. */
+               Holds the buyer email (ebook PDF watermark), see privacy page. */
 import { getStore } from '@netlify/blobs';
 
 export const booksStore = () => getStore({ name: 'books', consistency: 'strong' });

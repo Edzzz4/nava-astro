@@ -1,14 +1,15 @@
 /* ─────────────────────────────────────────────────────────────
    Download page: reads the token from the URL fragment (#t=…),
-   asks the download function for the order status and fills one
-   POST form per file. Errors from a POST come back as ?e=<code>
+   asks the download function for the order status and builds one
+   POST form per file from the <template> (ebook: PDF + EPUB;
+   posters: one JPG each + the print guide). Errors from a POST come back as ?e=<code>
    (303 redirect from the function, fragment preserved).
    ───────────────────────────────────────────────────────────── */
 
 type Status = {
   title: string;
   expires: string;
-  files: { kind: 'pdf' | 'epub'; remaining: number }[];
+  files: { key: string; label: string; remaining: number }[];
 };
 
 const ERRORS = ['invalid', 'expired', 'limit'] as const;
@@ -52,13 +53,22 @@ async function init(): Promise<void> {
     timeStyle: 'short',
   }).format(new Date(status.expires));
 
+  const known = JSON.parse(root.dataset.known ?? '{}') as Record<string, { label: string; note: string }>;
+  const list = root.querySelector<HTMLElement>('[data-dl-files]')!;
+  const template = root.querySelector<HTMLTemplateElement>('[data-dl-template]')!;
+  list.replaceChildren();
+
   for (const f of status.files) {
-    const form = root.querySelector<HTMLFormElement>(`[data-dl-form="${f.kind}"]`);
-    const count = root.querySelector<HTMLElement>(`[data-dl-remaining="${f.kind}"]`);
-    if (!form || !count) continue;
-    form.querySelector<HTMLInputElement>('input[name="t"]')!.value = token;
-    let remaining = f.remaining;
+    const item = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const form = item.querySelector('form')!;
+    const count = item.querySelector<HTMLElement>('[data-remaining]')!;
     const button = form.querySelector('button')!;
+    const k = known[f.key];
+    button.textContent = k?.label || `${root.dataset.btn ?? ''}: ${f.label}`;
+    item.querySelector<HTMLElement>('[data-note]')!.textContent = k?.note ?? root.dataset.jpgNote ?? '';
+    form.querySelector<HTMLInputElement>('input[name="t"]')!.value = token;
+    form.querySelector<HTMLInputElement>('input[name="file"]')!.value = f.key;
+    let remaining = f.remaining;
     const render = () => {
       count.textContent = String(remaining);
       button.disabled = remaining <= 0;
@@ -69,6 +79,7 @@ async function init(): Promise<void> {
       remaining = Math.max(0, remaining - 1);
       setTimeout(render, 0); // after the browser has read the form
     });
+    list.append(item);
   }
 
   loading.hidden = true;

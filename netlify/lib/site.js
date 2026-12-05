@@ -40,6 +40,9 @@ export function trustedOrigin(candidate) {
  * main site URL (belt and braces in case the context is missing).
  */
 export function isProduction(req, context) {
+  // `netlify dev` sets URL to http://localhost:<port> and may report the
+  // production context: a local run is never production.
+  if (process.env.NETLIFY_DEV === 'true') return false;
   return context?.deploy?.context === 'production' || new URL(req.url).origin === siteOrigin();
 }
 

@@ -2,17 +2,19 @@
 /**
  * Inline stroke icon for a catalog category.
  * EXTENSION POINT — add a category: add its slug + paths to ICONS.
+ * 'poster' is the poster shop (/poster/), not a book category.
  */
 import type { CategorySlug } from '../data/books';
 
 interface Props {
-  slug: CategorySlug;
+  slug: CategorySlug | 'poster';
   size?: number;
 }
 
 const { slug, size = 28 } = Astro.props;
 
-const ICONS: Record<CategorySlug, string> = {
+const ICONS: Record<CategorySlug | 'poster', string> = {
+  'poster': '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M6 15l4-4 3 3 2-2 3 3"/><circle cx="14.5" cy="7.5" r="1.2"/>',
   'libri-per-bambini': '<path d="M12 7c-1.5-1.2-3.5-2-6-2v12c2.5 0 4.5.8 6 2 1.5-1.2 3.5-2 6-2V5c-2.5 0-4.5.8-6 2Z"/><path d="M12 7v12"/>',
   'humor-e-regali': '<path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><rect x="3" y="3" width="18" height="18" rx="3"/>',
   'informatica-web-digital': '<polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/><line x1="13" y1="6" x2="11" y2="18"/>',

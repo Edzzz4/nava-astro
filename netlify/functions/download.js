@@ -1,20 +1,26 @@
 /* /.netlify/functions/download
    GET  ?t=<token>          → JSON status for the download page
-                              { title, expires, files: [{ kind, remaining }] }
-   POST t=<token>&file=pdf  → the file, from the private "books" store
+                              { title, expires, files: [{ key, label, remaining }] }
+   POST t=<token>&file=<key> → the file, from the private "books" store
+   The order lists its files as { key: blobKey } (ebook: pdf, epub;
+   poster: "01"…"15" JPG + "guide" PDF).
    Checks: HMAC signature, 72-hour expiry, 5 downloads per file.
    Only POST counts, so link scanners opening the email link don't burn
    downloads. A refused POST redirects (303) to the download page with
    ?e=<code>, keeping the token in the fragment.
-   The PDF is stamped on every page with the buyer's email and order
-   reference (netlify/lib/watermark.js); the EPUB is served as is. */
-import { productById } from '../../src/data/books.ts';
+   The ebook PDF is stamped on every page with the buyer's email and
+   order reference (netlify/lib/watermark.js); other files are served
+   as is. */
+import { sellableById } from '../../src/data/shop.ts';
 import { watermarkPdf } from '../lib/watermark.js';
 import { guarded, json } from '../lib/site.js';
 import { booksStore, getOrder, saveOrder } from '../lib/stores.js';
 import { MAX_DOWNLOADS, verifyToken } from '../lib/token.js';
 
-const KINDS = { pdf: 'application/pdf', epub: 'application/epub+zip' };
+const TYPES = { pdf: 'application/pdf', epub: 'application/epub+zip', jpg: 'image/jpeg' };
+const typeOf = (blob) => TYPES[blob.split('.').pop()] ?? 'application/octet-stream';
+/** Orders written before posters have no `kind`: they are ebooks. */
+const watermarked = (order, blob) => (order.kind ?? 'ebook') === 'ebook' && blob.endsWith('.pdf');
 
 /** → { order, exp } | { error, order? } */
 async function check(token) {
@@ -35,14 +41,16 @@ export default guarded(async (req) => {
 async function status(req) {
   const { order, exp, error } = await check(new URL(req.url).searchParams.get('t'));
   if (error) return json({ error }, error === 'expired' ? 410 : 403);
-  const product = productById(order.product);
+  const product = sellableById(order.product);
+  const labels = Object.fromEntries((product?.files(order.lang) ?? []).map((f) => [f.key, f.label[order.lang]]));
   return json({
-    title: product?.title ?? order.product,
+    title: product?.title[order.lang] ?? order.product,
     // The token's expiry (a link re-issued by support has a later one).
     expires: new Date(exp * 1000).toISOString(),
-    files: Object.keys(KINDS).map((kind) => ({
-      kind,
-      remaining: Math.max(0, MAX_DOWNLOADS - (order.downloads?.[kind] ?? 0)),
+    files: Object.keys(order.files).map((key) => ({
+      key,
+      label: labels[key] ?? key.toUpperCase(),
+      remaining: Math.max(0, MAX_DOWNLOADS - (order.downloads?.[key] ?? 0)),
     })),
   });
 }
@@ -67,11 +75,12 @@ async function deliver(req) {
     });
 
   if (error) return back(error);
-  if (!(kind in KINDS)) return back('invalid');
+  if (!Object.hasOwn(order.files ?? {}, kind)) return back('invalid');
   if ((order.downloads?.[kind] ?? 0) >= MAX_DOWNLOADS) return back('limit');
 
   const key = order.files[kind];
-  const file = await booksStore().get(key, { type: kind === 'pdf' ? 'arrayBuffer' : 'stream' });
+  const stamp = watermarked(order, key);
+  const file = await booksStore().get(key, { type: stamp ? 'arrayBuffer' : 'stream' });
   if (!file) {
     console.error('download: missing blob', key);
     return back('generic');
@@ -79,7 +88,7 @@ async function deliver(req) {
 
   // Stamp before counting, so a failed watermark doesn't burn a download.
   let body = file;
-  if (kind === 'pdf') {
+  if (stamp) {
     try {
       body = await watermarkPdf(file, { email: order.email, ref: order.id.slice(-10), lang: order.lang });
     } catch (err) {
@@ -95,7 +104,7 @@ async function deliver(req) {
   return new Response(body, {
     status: 200,
     headers: {
-      'Content-Type': KINDS[kind],
+      'Content-Type': typeOf(key),
       'Content-Disposition': `attachment; filename="${key}"`,
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',

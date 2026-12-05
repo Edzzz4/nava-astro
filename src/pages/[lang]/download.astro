@@ -17,10 +17,13 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 
-const files = [
-  { kind: 'pdf', label: t('dl_pdf'), note: t('dl_pdf_note') },
-  { kind: 'epub', label: t('dl_epub'), note: t('dl_epub_note') },
-] as const;
+// Button text and note per file key; JPG posters ("01"…"15") use the
+// generic button with the file label sent by the function.
+const known = {
+  pdf: { label: t('dl_pdf'), note: t('dl_pdf_note') },
+  epub: { label: t('dl_epub'), note: t('dl_epub_note') },
+  guide: { label: '', note: t('dl_guide_note') },
+};
 ---
 
 <Base {lang} title={t('dl_meta_title')} description={t('dl_title')} noindex>
@@ -32,6 +35,9 @@ const files = [
     data-err-expired={t('dl_err_expired')}
     data-err-limit={t('dl_err_limit')}
     data-err-generic={t('dl_err_generic')}
+    data-btn={t('dl_btn')}
+    data-jpg-note={t('dl_jpg_note')}
+    data-known={JSON.stringify(known)}
   >
     <h1 class="serif page-title">{t('dl_title')}</h1>
 
@@ -42,18 +48,17 @@ const files = [
     <div data-dl-ok hidden>
       <p class="serif book" data-dl-title></p>
       <p class="text-muted expires">{t('dl_expires')} <span data-dl-expires></span>.</p>
-      <ul class="files" role="list">
-        {files.map((f) => (
-          <li class="file">
-            <form method="post" action="/.netlify/functions/download" data-dl-form={f.kind}>
-              <input type="hidden" name="t" value="" />
-              <input type="hidden" name="file" value={f.kind} />
-              <button type="submit" class="btn btn-primary">{f.label}</button>
-            </form>
-            <p class="text-muted note">{f.note} <span data-dl-remaining={f.kind}></span> {t('dl_remaining')}.</p>
-          </li>
-        ))}
-      </ul>
+      <ul class="files" role="list" data-dl-files></ul>
+      <template data-dl-template>
+        <li class="file">
+          <form method="post" action="/.netlify/functions/download">
+            <input type="hidden" name="t" value="" />
+            <input type="hidden" name="file" value="" />
+            <button type="submit" class="btn btn-primary"></button>
+          </form>
+          <p class="text-muted note"><span data-note></span> <span data-remaining></span> {t('dl_remaining')}.</p>
+        </li>
+      </template>
     </div>
   </div>
 

@@ -34,6 +34,9 @@ pnpm-debug.log*
 *.epub
 *.mobi
 *.azw3
+# Poster print files (high-res, sold): same rule.
+poster_*.jpg
+/poster/originali/
 
 # Netlify CLI local state
 .netlify/
