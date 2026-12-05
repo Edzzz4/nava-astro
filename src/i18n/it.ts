@@ -14,7 +14,10 @@ export const it = {
   meta_catalog_title: 'Catalogo — Nava',
   meta_catalog_desc: 'Il catalogo completo Nava: filtra per categoria, cerca e ordina tutti i titoli.',
   meta_about_title: 'Chi siamo — Nava',
-  meta_about_desc: 'La storia di Nava, editore indipendente: missione, persone e valori.',
+  meta_posters_title: 'Poster — Nava',
+  meta_posters_desc: 'I poster di Nava Editore: forme, colori e architetture.',
+  ps_kicker: 'Poster', ps_title: 'Poster', ps_lead: 'Forme, colori e architetture: la collezione di poster di Nava Editore.', ps_alt: 'Poster Nava Editore:',
+  meta_about_desc: 'La storia di Nava, editore indipendente: missione e valori.',
   meta_contact_title: 'Contatti — Nava',
   meta_contact_desc: 'Contatta Nava: stampa, diritti esteri, manoscritti.',
   meta_book_desc_prefix: 'di', // "Titolo — di Autore. …"
@@ -29,9 +32,9 @@ export const it = {
   aria_breadcrumb: 'Percorso di navigazione',
 
   /* nav + footer */
-  nav_home: 'Home', nav_catalog: 'Catalogo', nav_about: 'Chi siamo', nav_contact: 'Contatti',
+  nav_home: 'Home', nav_catalog: 'Catalogo', nav_about: 'Chi siamo', nav_posters: 'Poster', nav_contact: 'Contatti',
   foot_tag: 'Libri che valgono la libreria. Editore indipendente.',
-  foot_catalog: 'Catalogo', foot_about: 'Chi siamo', foot_contact: 'Contatti',
+  foot_catalog: 'Catalogo', foot_about: 'Chi siamo', foot_posters: 'Poster', foot_contact: 'Contatti',
   foot_privacy: 'Privacy', foot_cookies: 'Cookie Policy', foot_terms: 'Termini di vendita',
   foot_withdrawal: 'Diritto di recesso', foot_shipping: 'Consegna digitale',
   foot_rights: 'Tutti i diritti riservati.',

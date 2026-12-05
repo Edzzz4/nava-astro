@@ -11,7 +11,7 @@ import { LANGUAGES, alternatePath, localePath, useTranslations, type Alternates,
 interface Props {
   lang: Lang;
   /** Which item to mark as current. */
-  active?: 'home' | 'catalog' | 'about' | 'contact';
+  active?: 'home' | 'catalog' | 'about' | 'posters' | 'contact';
   alternates?: Alternates;
 }
 
@@ -23,6 +23,7 @@ const items = [
   { key: 'home', href: localePath(lang), label: t('nav_home') },
   { key: 'catalog', href: localePath(lang, 'catalogo/'), label: t('nav_catalog') },
   { key: 'about', href: localePath(lang, 'chi-siamo/'), label: t('nav_about') },
+  { key: 'posters', href: localePath(lang, 'poster/'), label: t('nav_posters') },
   { key: 'contact', href: localePath(lang, 'contatti/'), label: t('nav_contact') },
 ] as const;
 ---

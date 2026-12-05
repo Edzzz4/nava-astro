@@ -13,7 +13,10 @@ export const en: Dictionary = {
   meta_catalog_title: 'Catalog — Nava',
   meta_catalog_desc: 'The full Nava catalog: filter by category, search and sort every title.',
   meta_about_title: 'About — Nava',
-  meta_about_desc: 'The story of Nava, an independent publisher: mission, people and values.',
+  meta_posters_title: 'Posters — Nava',
+  meta_posters_desc: 'Nava Editore posters: shapes, colours and architecture.',
+  ps_kicker: 'Posters', ps_title: 'Posters', ps_lead: 'Shapes, colours and architecture: the Nava Editore poster collection.', ps_alt: 'Nava Editore poster:',
+  meta_about_desc: 'The story of Nava, an independent publisher: mission and values.',
   meta_contact_title: 'Contact — Nava',
   meta_contact_desc: 'Contact Nava for press, foreign rights and manuscript submissions.',
   meta_book_desc_prefix: 'by',
@@ -28,9 +31,9 @@ export const en: Dictionary = {
   aria_breadcrumb: 'Breadcrumb',
 
   /* nav + footer */
-  nav_home: 'Home', nav_catalog: 'Catalog', nav_about: 'About', nav_contact: 'Contact',
+  nav_home: 'Home', nav_catalog: 'Catalog', nav_about: 'About', nav_posters: 'Posters', nav_contact: 'Contact',
   foot_tag: 'Books worth shelf space. Independent publisher.',
-  foot_catalog: 'Catalog', foot_about: 'About', foot_contact: 'Contact',
+  foot_catalog: 'Catalog', foot_about: 'About', foot_posters: 'Posters', foot_contact: 'Contact',
   foot_privacy: 'Privacy', foot_cookies: 'Cookie Policy', foot_terms: 'Terms of sale',
   foot_withdrawal: 'Right of withdrawal', foot_shipping: 'Digital delivery',
   foot_rights: 'All rights reserved.',

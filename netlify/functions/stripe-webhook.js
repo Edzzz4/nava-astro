@@ -63,6 +63,8 @@ async function fulfill(stripe, session, paidAt) {
     livemode: session.livemode,
     product: product.id,
     lang: product.lang,
+    // Printed in the PDF footer at download time (personal copy watermark).
+    email,
     files: { pdf: product.files.pdf, epub: product.files.epub },
     amount: session.amount_total,
     currency: session.currency,

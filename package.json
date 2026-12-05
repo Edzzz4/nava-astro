@@ -21,6 +21,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@netlify/blobs": "^10.7.13",
     "astro": "^7.0.6",
+    "pdf-lib": "1.17.1",
     "stripe": "^23.0.0"
   },
   "devDependencies": {

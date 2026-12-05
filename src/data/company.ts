@@ -21,7 +21,7 @@ export const COMPANY = {
   address: '',
   country: { it: 'Paesi Bassi', en: 'the Netherlands' } satisfies Record<Lang, string>,
   /** Dutch Chamber of Commerce number (8 digits). Empty = not shown yet. */
-  kvk: '',
+  kvk: '85763055',
   /** BTW-id, NL…B.. Empty = not shown yet. */
   vat: '',
   email: 'info@navaeditore.com',

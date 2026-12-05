@@ -5,8 +5,11 @@
    Checks: HMAC signature, 72-hour expiry, 5 downloads per file.
    Only POST counts, so link scanners opening the email link don't burn
    downloads. A refused POST redirects (303) to the download page with
-   ?e=<code>, keeping the token in the fragment. */
+   ?e=<code>, keeping the token in the fragment.
+   The PDF is stamped on every page with the buyer's email and order
+   reference (netlify/lib/watermark.js); the EPUB is served as is. */
 import { productById } from '../../src/data/books.ts';
+import { watermarkPdf } from '../lib/watermark.js';
 import { guarded, json } from '../lib/site.js';
 import { booksStore, getOrder, saveOrder } from '../lib/stores.js';
 import { MAX_DOWNLOADS, verifyToken } from '../lib/token.js';
@@ -68,17 +71,28 @@ async function deliver(req) {
   if ((order.downloads?.[kind] ?? 0) >= MAX_DOWNLOADS) return back('limit');
 
   const key = order.files[kind];
-  const file = await booksStore().get(key, { type: 'stream' });
+  const file = await booksStore().get(key, { type: kind === 'pdf' ? 'arrayBuffer' : 'stream' });
   if (!file) {
     console.error('download: missing blob', key);
     return back('generic');
+  }
+
+  // Stamp before counting, so a failed watermark doesn't burn a download.
+  let body = file;
+  if (kind === 'pdf') {
+    try {
+      body = await watermarkPdf(file, { email: order.email, ref: order.id.slice(-10), lang: order.lang });
+    } catch (err) {
+      console.error('download: watermark failed', order.id, err);
+      return back('generic');
+    }
   }
 
   order.downloads = { ...order.downloads, [kind]: (order.downloads?.[kind] ?? 0) + 1 };
   order.lastDownloadAt = new Date().toISOString();
   await saveOrder(order);
 
-  return new Response(file, {
+  return new Response(body, {
     status: 200,
     headers: {
       'Content-Type': KINDS[kind],
