@@ -8,7 +8,7 @@
 import Base from '../../../layouts/Base.astro';
 import BookCard from '../../../components/BookCard.astro';
 import { activeCategories, productsFor } from '../../../data/books';
-import { LANGUAGES, useTranslations, type Lang } from '../../../i18n';
+import { LANGUAGES, localePath, useTranslations, type Lang } from '../../../i18n';
 
 export function getStaticPaths() {
   return LANGUAGES.map((lang) => ({ params: { lang } }));
@@ -54,6 +54,7 @@ const sorted = [...editions].sort((a, b) => b.year - a.year);
           {categories.map((cat) => (
             <button class="filter-btn" data-cat={cat.slug} aria-pressed="false">{cat[lang]}</button>
           ))}
+          <a class="filter-link" href={localePath(lang, 'poster/')}>{t('nav_posters')} →</a>
         </div>
       </aside>
 
@@ -111,6 +112,12 @@ const sorted = [...editions].sort((a, b) => b.year - a.year);
     transition: color var(--speed) var(--ease), border-color var(--speed) var(--ease);
   }
   .filter-btn:hover { color: var(--ink); }
+  .filter-link {
+    display: block; padding: 0.55rem 0.25rem 0.55rem 0.75rem; min-height: 44px;
+    color: var(--muted); font-size: 1rem; border: 0; border-left: 2px solid transparent;
+    text-decoration: none; margin-top: var(--space-2);
+  }
+  .filter-link:hover { color: var(--ink); }
   .filter-btn[aria-pressed='true'] { color: var(--accent-text); border-left-color: var(--accent-text); }
 
   .toolbar {

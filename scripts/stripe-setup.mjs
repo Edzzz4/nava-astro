@@ -1,13 +1,15 @@
 /* ─────────────────────────────────────────────────────────────
-   Creates / updates the Stripe Products and Prices from
-   src/data/books.ts. Idempotent. Dry run by default.
+   Creates / updates the Stripe Products and Prices of everything on
+   sale (src/data/shop.ts: ebooks, posters, poster collections).
+   Idempotent. Dry run by default.
 
      node --env-file=.env scripts/stripe-setup.mjs           # show the plan
      node --env-file=.env scripts/stripe-setup.mjs --apply   # execute
 
-   - One Product per edition, id = slug (same id in test and live),
-     tax code "Digital Books - downloaded - non subscription - with
-     permanent rights", metadata { slug, lang, files }.
+   - One Product per item, id = slug (same id in test and live),
+     tax code per kind (ebooks: digital books; posters: digital finished
+     artwork), metadata { slug, kind, lang, files }.
+   - Items not on sale (posters without a high-res file) are skipped.
    - One Price per currency, found by lookup key (<slug>_eur …).
      A Price can't change amount: a new one takes over the lookup key
      (transfer_lookup_key) and the old one is archived.
@@ -16,7 +18,8 @@
    ───────────────────────────────────────────────────────────── */
 
 import Stripe from 'stripe';
-import { CURRENCIES, STRIPE_TAX_CODE, TAX_INCLUSIVE, products } from '../src/data/books.ts';
+import { CURRENCIES, TAX_INCLUSIVE } from '../src/data/books.ts';
+import { SELLABLES } from '../src/data/shop.ts';
 
 const args = new Set(process.argv.slice(2));
 const apply = args.has('--apply');
@@ -43,12 +46,18 @@ const act = async (label, fn) => {
   if (apply) await fn();
 };
 
-for (const p of products) {
+for (const p of SELLABLES) {
+  if (!p.onSale) {
+    console.log(`  skip ${p.id} (not on sale)`);
+    continue;
+  }
+  const lang = p.lang ?? 'it,en';
+  const files = [...new Set([...p.files('it'), ...p.files('en')].map((f) => f.blob))].join(',');
   const wanted = {
-    name: p.title,
-    description: p.subtitle,
-    tax_code: STRIPE_TAX_CODE,
-    metadata: { slug: p.id, lang: p.lang, files: `${p.files.pdf},${p.files.epub}` },
+    name: p.stripeName,
+    description: p.stripeDescription,
+    tax_code: p.taxCode,
+    metadata: { slug: p.id, kind: p.kind, lang, files },
   };
 
   let product = null;
@@ -101,7 +110,7 @@ for (const p of products) {
         tax_behavior: taxBehavior,
         lookup_key: lookupKey,
         transfer_lookup_key: true,
-        metadata: { slug: p.id, lang: p.lang },
+        metadata: { slug: p.id, lang },
       });
       if (current?.active) await stripe.prices.update(current.id, { active: false });
     });

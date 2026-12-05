@@ -1,0 +1,290 @@
+---
+/**
+ * Poster product page — one per poster and per collection, in both
+ * languages (/it/poster/<id>/, /en/poster/<id>/): posters have no
+ * language edition. Buying works like the ebook pages
+ * (src/scripts/buy.ts → checkout function → Stripe Checkout); the
+ * page language is sent along and used for checkout, email and print
+ * guide. Not on sale (no high-res file yet) → no buy box.
+ */
+import Base from '../../../layouts/Base.astro';
+import { CURRENCIES, DEFAULT_CURRENCY, TAX_INCLUSIVE, formatPrice } from '../../../data/books';
+import {
+  POSTERS,
+  POSTER_PRICES,
+  POSTER_SETS,
+  PRINT_MIN,
+  posterById,
+  posterOnSale,
+  setOnSale,
+  setsWith,
+  singlesTotal,
+  type Poster,
+  type PosterSet,
+} from '../../../data/posters';
+import { LANGUAGES, localePath, useTranslations, type Alternates, type Lang } from '../../../i18n';
+
+type Item = { poster: Poster; set?: undefined } | { set: PosterSet; poster?: undefined };
+
+export function getStaticPaths() {
+  const items: { id: string; item: Item }[] = [
+    ...POSTERS.map((poster) => ({ id: poster.id, item: { poster } })),
+    ...POSTER_SETS.map((set) => ({ id: set.id, item: { set } })),
+  ];
+  return LANGUAGES.flatMap((lang) => items.map(({ id, item }) => ({ params: { lang, id }, props: { item } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { item } = Astro.props as { item: Item };
+const t = useTranslations(lang);
+
+const { poster, set } = item;
+const id = poster ? poster.id : set!.id;
+const title = poster ? poster.title[lang] : set!.title[lang];
+const members = set ? set.posters.map((pid) => posterById(pid)!) : [poster!];
+const hero = members[0]!;
+const prices = poster ? POSTER_PRICES : set!.prices;
+const onSale = poster ? posterOnSale(poster) : setOnSale(set!);
+const kind = poster ? t('ps_kind_single') : t('ps_kind_set');
+const description = poster ? `${t('ps_kind_single')} «${title}»: ${t('ps_desc_single')}` : set!.lead[lang];
+
+const defaultCurrency = DEFAULT_CURRENCY[lang];
+const taxNote = (c: (typeof CURRENCIES)[number]) => (TAX_INCLUSIVE[c] ? t('price_incl_tax') : t('price_excl_tax'));
+const offers = CURRENCIES.map((c) => ({ currency: c, label: formatPrice(prices[c], c, lang), note: taxNote(c) }));
+
+const alternates: Alternates = Object.fromEntries(LANGUAGES.map((l) => [l, localePath(l, `poster/${id}/`)]));
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const imageAbs = new URL(`/posters/${hero.file}.webp`, Astro.site).href;
+const backUrl = localePath(lang, 'poster/');
+const inSets = poster ? setsWith(poster.id) : [];
+
+const specs = [
+  { label: t('ps_spec_format'), value: t('ps_format_value') },
+  ...(set ? [{ label: t('ps_spec_count'), value: String(members.length) }] : []),
+  { label: t('ps_spec_res'), value: `${PRINT_MIN.w} × ${PRINT_MIN.h} px, ${PRINT_MIN.dpi} dpi` },
+  { label: t('ps_spec_ratio'), value: '2:3' },
+  { label: t('ps_spec_print'), value: t('ps_print_value') },
+  { label: t('ps_spec_color'), value: 'sRGB' },
+  { label: t('ps_spec_license'), value: t('ps_license_value') },
+  { label: t('ps_spec_delivery'), value: t('ps_delivery_value') },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: title,
+    description,
+    image: imageAbs,
+    brand: { '@type': 'Brand', name: 'Nava Editore' },
+    url: pageUrl,
+    ...(onSale && {
+      offers: CURRENCIES.map((c) => ({
+        '@type': 'Offer',
+        price: prices[c].toFixed(2),
+        priceCurrency: c,
+        availability: 'https://schema.org/InStock',
+        url: pageUrl,
+      })),
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('nav_home'), item: new URL(localePath(lang), Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: t('nav_posters'), item: new URL(backUrl, Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base
+  {lang}
+  title={`${title} — ${t('nav_posters')} Nava`}
+  description={description.slice(0, 160)}
+  active="posters"
+  {alternates}
+  {jsonLd}
+>
+  <div class="container-x page">
+    <nav aria-label={t('aria_breadcrumb')} class="breadcrumb">
+      <a href={backUrl} class="back link-inline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        {t('ps_back')}
+      </a>
+    </nav>
+
+    <article class="product">
+      <div class="media">
+        {poster ? (
+          <img
+            class="hero"
+            src={`/posters/${poster.file}.webp`}
+            alt={`${t('ps_alt')} ${title}`}
+            width="800"
+            height="1200"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          />
+        ) : (
+          <ul class="set-grid" role="list">
+            {members.map((p, i) => (
+              <li>
+                <a href={localePath(lang, `poster/${p.id}/`)} class="set-item">
+                  <img
+                    src={`/posters/${p.file}.webp`}
+                    alt={`${t('ps_alt')} ${p.title[lang]}`}
+                    width="800"
+                    height="1200"
+                    loading={i < 6 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                  />
+                  <span class="set-name">{p.title[lang]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div>
+        <p class="smallcaps genre text-accent">{kind}</p>
+        <h1 class="serif title">{title}</h1>
+        {set && <p class="serif text-muted subtitle"><em>{set.lead[lang]}</em></p>}
+
+        {onSale ? (
+          <div class="buybox" data-buybox>
+            <p class="serif price" data-price aria-live="polite">{formatPrice(prices[defaultCurrency], defaultCurrency, lang)}</p>
+            {set && (
+              <p class="text-muted instead">
+                {t('ps_instead')} <s>{formatPrice(singlesTotal(set, defaultCurrency), defaultCurrency, lang)}</s>
+              </p>
+            )}
+            <p class="text-muted tax-note" data-tax-note>{taxNote(defaultCurrency)}</p>
+
+            <fieldset class="currency">
+              <legend class="smallcaps text-muted currency-h">{t('bk_currency')}</legend>
+              <div class="currency-opts">
+                {offers.map((o) => (
+                  <label class="cur">
+                    <input
+                      type="radio"
+                      name="currency"
+                      value={o.currency}
+                      checked={o.currency === defaultCurrency}
+                      data-label={o.label}
+                      data-note={o.note}
+                    />
+                    <span>{o.currency}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="buy">
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-buy
+                data-product={id}
+                data-lang={lang}
+                data-loading={t('buy_loading')}
+                hidden
+              >{t('buy_now')}</button>
+              <noscript><p class="text-muted">{t('bk_noscript')}</p></noscript>
+            </div>
+            <p class="buy-error" role="alert" data-buy-error hidden>{t('buy_error')}</p>
+            <p class="text-muted delivery">{t('ps_delivery')}</p>
+            <p class="text-muted delivery">{t('ps_uk_note')}</p>
+          </div>
+        ) : (
+          <div class="buybox">
+            <p class="smallcaps soon">{t('ps_soon')}</p>
+            <p class="text-muted delivery">{poster ? t('ps_soon_note') : t('ps_set_soon_note')}</p>
+          </div>
+        )}
+
+        <dl class="specs">
+          {specs.map((spec) => (
+            <div class="spec-row">
+              <dt class="text-muted">{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p class="text-muted license">{t('ps_license_note')}</p>
+
+        {inSets.length > 0 && (
+          <p class="also">
+            {t('ps_also_in')}{' '}
+            {inSets.map((s, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={localePath(lang, `poster/${s.id}/`)} class="link-inline">{s.title[lang]}</a>
+              </>
+            ))}
+          </p>
+        )}
+      </div>
+    </article>
+  </div>
+
+  <script src="../../../scripts/buy.ts"></script>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-7); padding-bottom: var(--space-8); }
+  .breadcrumb { margin-bottom: var(--space-6); }
+  .back { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--text-sm); border-bottom: 0; }
+
+  .product { display: grid; grid-template-columns: 1fr; gap: var(--space-7); align-items: start; }
+  @media (min-width: 768px) {
+    .product { grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .media { position: sticky; top: 96px; }
+  }
+  img {
+    display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover;
+    border-radius: var(--radius-sm); background: var(--surface);
+    -webkit-user-drag: none; user-select: none;
+  }
+  .hero { max-width: 460px; box-shadow: 0 12px 32px color-mix(in srgb, var(--ink, #000) 14%, transparent); }
+  .set-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .set-item { display: block; text-decoration: none; color: inherit; border-bottom: 0; }
+  .set-name { display: block; font-size: var(--text-xs, 0.75rem); margin-top: var(--space-1); color: var(--muted); }
+
+  .genre { font-size: var(--text-sm); }
+  .title { font-size: var(--text-5xl); margin-top: var(--space-2); }
+  .subtitle { font-size: var(--text-xl); margin-top: var(--space-3); }
+
+  .price { font-size: var(--text-3xl); margin-top: var(--space-5); }
+  .instead { font-size: var(--text-sm); }
+  .tax-note { font-size: var(--text-sm); margin-top: var(--space-1); }
+  .currency { border: 0; padding: 0; margin: var(--space-4) 0 0; }
+  .currency-h { font-size: var(--text-sm); padding: 0; margin-bottom: var(--space-2); }
+  .currency-opts { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .cur {
+    display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 0.45rem 0.8rem; min-height: 44px; font-size: var(--text-sm);
+  }
+  .cur:has(input:checked) { border-color: var(--ink); }
+  .cur input { accent-color: var(--accent); margin: 0; }
+  .buy { margin-top: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .buy-error { margin-top: var(--space-3); color: var(--accent-text); font-size: var(--text-sm); }
+  .delivery { margin-top: var(--space-3); font-size: var(--text-sm); max-width: 46ch; }
+  .soon { margin-top: var(--space-5); font-size: var(--text-lg); }
+
+  .specs { margin: var(--space-6) 0 0; font-size: var(--text-sm); }
+  .spec-row {
+    display: flex; justify-content: space-between; gap: var(--space-4);
+    padding: var(--space-3) 0; border-bottom: 1px solid var(--line);
+  }
+  .spec-row dd { margin: 0; text-align: right; }
+  .license { margin-top: var(--space-5); font-size: var(--text-sm); max-width: 52ch; }
+  .also { margin-top: var(--space-4); font-size: var(--text-sm); }
+</style>

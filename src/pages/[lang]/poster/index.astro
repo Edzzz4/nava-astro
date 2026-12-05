@@ -1,0 +1,151 @@
+---
+/**
+ * Poster shop — the poster category: collections first, then the
+ * single posters, each linking to its product page /<lang>/poster/<id>/.
+ * Posters without a high-resolution print file show "coming soon".
+ */
+import Base from '../../../layouts/Base.astro';
+import { DEFAULT_CURRENCY, formatPrice } from '../../../data/books';
+import { POSTERS, POSTER_PRICES, POSTER_SETS, posterById, posterOnSale, setOnSale, singlesTotal } from '../../../data/posters';
+import { LANGUAGES, localePath, useTranslations, type Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return LANGUAGES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const cur = DEFAULT_CURRENCY[lang];
+const price = (n: number) => formatPrice(n, cur, lang);
+const href = (id: string) => localePath(lang, `poster/${id}/`);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: t('meta_posters_title'),
+    description: t('meta_posters_desc'),
+    url: pageUrl,
+    inLanguage: lang,
+    isPartOf: { '@type': 'WebSite', name: 'Nava', url: 'https://navaeditore.com/' },
+  },
+];
+---
+
+<Base {lang} title={t('meta_posters_title')} description={t('meta_posters_desc')} active="posters" {jsonLd}>
+  <div class="container-x page">
+    <header class="page-head">
+      <p class="smallcaps text-muted kicker">{t('ps_kicker')}</p>
+      <h1 class="serif page-title">{t('ps_title')}</h1>
+      <p class="text-muted page-lead">{t('ps_lead')}</p>
+    </header>
+
+    <section aria-labelledby="sets-h" class="sets">
+      <h2 id="sets-h" class="serif smallcaps block-h">{t('ps_sets_h')}</h2>
+      <ul class="set-grid" role="list">
+        {POSTER_SETS.map((s) => {
+          const onSale = setOnSale(s);
+          const thumbs = s.posters.slice(0, 5).map((id) => posterById(id)!);
+          return (
+            <li>
+              <a href={href(s.id)} class="set-card reveal">
+                <span class="set-thumbs" aria-hidden="true">
+                  {thumbs.map((p) => (
+                    <img src={`/posters/${p.file}.webp`} alt="" width="800" height="1200" loading="lazy" decoding="async" draggable="false" />
+                  ))}
+                </span>
+                <span class="set-body">
+                  <span class="serif set-title">{s.title[lang]}</span>
+                  <span class="text-muted set-lead">{s.lead[lang]}</span>
+                  {onSale ? (
+                    <span class="set-price">
+                      <strong>{price(s.prices[cur])}</strong>
+                      <span class="text-muted"> {t('ps_instead')} <s>{price(singlesTotal(s, cur))}</s></span>
+                    </span>
+                  ) : (
+                    <span class="smallcaps text-muted soon">{t('ps_soon')}</span>
+                  )}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section aria-labelledby="singles-h">
+      <h2 id="singles-h" class="serif smallcaps block-h">{t('ps_singles_h')}</h2>
+      <ul class="grid" role="list">
+        {POSTERS.map((p, i) => (
+          <li class="reveal">
+            <a href={href(p.id)} class="poster-link">
+              <figure>
+                <img
+                  src={`/posters/${p.file}.webp`}
+                  alt={`${t('ps_alt')} ${p.title[lang]}`}
+                  width="800"
+                  height="1200"
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  draggable="false"
+                />
+                <figcaption>
+                  <span class="serif name">{p.title[lang]}</span>
+                  {posterOnSale(p) ? (
+                    <span class="p-price">{price(POSTER_PRICES[cur])}</span>
+                  ) : (
+                    <span class="smallcaps text-muted soon">{t('ps_soon')}</span>
+                  )}
+                </figcaption>
+              </figure>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: var(--space-8); padding-bottom: var(--space-9); }
+  .page-head { max-width: 46rem; margin-bottom: var(--space-8); }
+  .kicker { font-size: var(--text-sm); margin-bottom: var(--space-4); }
+  .page-title { font-size: var(--text-hero); line-height: 0.98; }
+  .page-lead { font-size: var(--text-lg); margin-top: var(--space-5); }
+  .block-h { font-size: var(--text-xl); margin-bottom: var(--space-5); }
+
+  .sets { margin-bottom: var(--space-9); }
+  .set-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) { .set-grid { grid-template-columns: 1fr 1fr; } }
+  .set-card {
+    display: grid; gap: var(--space-4); height: 100%;
+    padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    text-decoration: none; color: inherit;
+    transition: border-color var(--speed) var(--ease);
+  }
+  .set-card:hover { border-color: var(--ink); }
+  .set-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); }
+  .set-thumbs img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+  .set-body { display: grid; gap: var(--space-2); }
+  .set-title { font-size: var(--text-2xl); }
+  .set-lead { font-size: var(--text-sm); }
+  .set-price { font-size: var(--text-lg); }
+
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-5); }
+  @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-7) var(--space-6); } }
+  .poster-link { display: block; text-decoration: none; color: inherit; border-bottom: 0; }
+  figure { margin: 0; }
+  .grid img {
+    width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover;
+    border-radius: var(--radius-sm); background: var(--surface);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--fg, #000) 8%, transparent);
+    -webkit-user-drag: none; user-select: none;
+    transition: transform var(--speed) var(--ease);
+  }
+  .poster-link:hover img { transform: translateY(-3px); }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-top: var(--space-3); }
+  .name { font-size: var(--text-lg); }
+  .p-price { font-size: var(--text-sm); }
+  .soon { font-size: var(--text-xs, 0.75rem); }
+</style>
