@@ -9,7 +9,7 @@
    in session.consent, stripe-webhook.js copies it into the order. */
 import { CURRENCIES } from '../../src/data/books.ts';
 import { sellableById } from '../../src/data/shop.ts';
-import { companyIncomplete } from '../../src/data/company.ts';
+import { SELL_WITH_INCOMPLETE_DATA, companyIncomplete } from '../../src/data/company.ts';
 import { guarded, isProduction, json, requestOrigin, stripeClient } from '../lib/site.js';
 
 /** Bump when the consent text changes: stored with every order. */
@@ -62,9 +62,10 @@ export default guarded(async (req, context) => {
     return json({ error: 'body' }, 400);
   }
   // No live sales while the seller's legal data are placeholders
-  // (footer, terms and the delivery email show them to the buyer).
+  // (footer, terms and the delivery email show them to the buyer),
+  // unless the owner override in src/data/company.ts is on.
   const production = isProduction(req, context);
-  if (production && companyIncomplete()) {
+  if (production && companyIncomplete() && !SELL_WITH_INCOMPLETE_DATA) {
     console.error('checkout: src/data/company.ts is missing seller data (name, address, KvK or BTW) — sales disabled');
     return json({ error: 'unavailable' }, 503);
   }
