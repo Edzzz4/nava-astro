@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava i18n — Italian (source of truth).
+   NaVa i18n — Italian (source of truth).
 
    The `Dictionary` type below is derived from this object: every
    other language file MUST provide exactly these keys, or
@@ -8,15 +8,15 @@
 
 export const it = {
   /* meta */
-  site_name: 'Nava',
-  meta_home_title: 'Nava — Libri che valgono la libreria',
-  meta_home_desc: 'Nava, editore indipendente. Ebook curati in PDF ed EPUB, da scaricare subito.',
-  meta_catalog_title: 'Catalogo — Nava',
-  meta_catalog_desc: 'Il catalogo completo Nava: filtra per categoria, cerca e ordina tutti i titoli.',
-  meta_about_title: 'Chi siamo — Nava',
-  meta_posters_title: 'Poster — Nava',
-  meta_posters_desc: 'I poster di Nava Editore: forme, colori e architetture.',
-  ps_kicker: 'Poster', ps_title: 'Poster', ps_lead: 'Forme, colori e architetture. File digitali in alta risoluzione da stampare dove vuoi, nel formato che preferisci.', ps_alt: 'Poster Nava Editore:',
+  site_name: 'NaVa',
+  meta_home_title: 'NaVa — Libri che valgono la libreria',
+  meta_home_desc: 'NaVa, editore indipendente. Ebook curati in PDF ed EPUB, da scaricare subito.',
+  meta_catalog_title: 'Catalogo — NaVa',
+  meta_catalog_desc: 'Il catalogo completo NaVa: filtra per categoria, cerca e ordina tutti i titoli.',
+  meta_about_title: 'Chi siamo — NaVa',
+  meta_posters_title: 'Poster — NaVa',
+  meta_posters_desc: 'I poster di NaVa Editore: forme, colori e architetture.',
+  ps_kicker: 'Poster', ps_title: 'Poster', ps_lead: 'Forme, colori e architetture. File digitali in alta risoluzione da stampare dove vuoi, nel formato che preferisci.', ps_alt: 'Poster NaVa Editore:',
   ps_count_word: 'poster', ps_sets_h: 'Collezioni', ps_singles_h: 'Poster singoli', ps_back: 'Tutti i poster',
   ps_soon: 'In arrivo', ps_soon_note: 'Il file in alta risoluzione è in preparazione: per ora questo poster non è in vendita.',
   ps_set_soon_note: 'Alcuni poster di questa collezione non sono ancora in vendita.',
@@ -32,9 +32,9 @@ export const it = {
   ps_license_note: 'Licenza per uso personale: puoi stampare il poster per casa tua o regalarne una stampa. Non puoi rivendere il file o le stampe né usarli per fini commerciali.',
   ps_desc_single: 'file digitale in alta risoluzione da stampare, con guida alla stampa.',
   pc_sub: 'Forme, colori e architetture: file in alta risoluzione da stampare.', pc_viewall: 'Vedi tutti i poster', pc_label: 'Poster in evidenza', pc_prev: 'Poster precedenti', pc_next: 'Poster successivi',
-  meta_about_desc: 'La storia di Nava, editore indipendente: missione e valori.',
-  meta_contact_title: 'Contatti — Nava',
-  meta_contact_desc: 'Contatta Nava: stampa, diritti esteri, manoscritti.',
+  meta_about_desc: 'La storia di NaVa, editore indipendente: missione e valori.',
+  meta_contact_title: 'Contatti — NaVa',
+  meta_contact_desc: 'Contatta NaVa: stampa, diritti esteri, manoscritti.',
   meta_book_desc_prefix: 'di', // "Titolo — di Autore. …"
 
   /* a11y */
@@ -69,7 +69,7 @@ export const it = {
   feat_title: 'Ultime uscite', feat_sub: 'Gli ultimi libri usciti.',
   feat_viewall: 'Vedi tutto il catalogo',
   shelf_title: 'Lo scaffale', shelf_sub: 'Tutto il catalogo, dorso a dorso. Sfila un libro.',
-  why_title: 'Perché Nava',
+  why_title: 'Perché NaVa',
   why1_h: 'Catalogo curato', why1_p: 'Pochi titoli, scelti uno per uno. Nessun riempitivo: se è in catalogo, vale lo scaffale.',
   why2_h: 'Indipendente', why2_p: 'Nessun grande gruppo dietro di noi. Decidiamo cosa pubblicare in base ai libri, non ai trend.',
   why3_h: 'Subito tuo', why3_p: 'PDF ed EPUB senza DRM, da scaricare appena paghi e leggere su computer, tablet ed e-reader.',
@@ -77,7 +77,7 @@ export const it = {
   nl_label: 'Indirizzo email', nl_ph: 'La tua email', nl_btn: 'Iscrivimi',
 
   /* catalog */
-  catpg_title: 'Catalogo', catpg_sub: 'Tutti i titoli Nava, in un posto solo.',
+  catpg_title: 'Catalogo', catpg_sub: 'Tutti i titoli NaVa, in un posto solo.',
   cat_other: 'Altre categorie', cat_all_titles: 'Tutti i titoli della collana',
   filter_title: 'Categorie', filter_all: 'Tutte le categorie',
   search_label: 'Cerca nel catalogo', search_ph: 'Cerca titolo o autore…',
@@ -95,7 +95,7 @@ export const it = {
 
   /* about */
   ab_kicker: 'Chi siamo', ab_title: 'Un editore piccolo, di proposito.',
-  ab_lead: 'Nava nasce nel 2019 da due lettori testardi convinti che un libro debba valere lo spazio che occupa.',
+  ab_lead: 'NaVa nasce nel 2019 da due lettori testardi convinti che un libro debba valere lo spazio che occupa.',
   ab_story_h: 'La nostra storia',
   ab_story_p1: 'Abbiamo iniziato in una stanza con due scrivanie e una pila di manoscritti che nessuno voleva. Cercavamo libri che ci sembrassero necessari, non solo vendibili — e li volevamo fatti bene: chiari, precisi, da usare davvero.',
   ab_story_p2: "Oggi pubblichiamo poche decine di titoli l'anno, in nove collane. Continuiamo a leggere ogni manoscritto fino in fondo, e a dire di no quasi sempre. È così che il catalogo resta curato.",
@@ -104,7 +104,7 @@ export const it = {
   ab_team_h: 'Le persone', ab_team_sub: 'Due soci, nessun reparto marketing.',
   ab_team_photo_ph: 'Foto del duo in arrivo',
   ed_name: 'Edoardo', ed_role: 'Co-fondatore · Direzione editoriale',
-  ed_bio: "Sceglie i titoli, segue gli autori e legge troppo tardi la sera. Prima di Nava ha lavorato dieci anni nell'editoria di varia.",
+  ed_bio: "Sceglie i titoli, segue gli autori e legge troppo tardi la sera. Prima di NaVa ha lavorato dieci anni nell'editoria di varia.",
   lu_name: 'Luca', lu_role: 'Co-fondatore · Produzione e design',
   lu_bio: '[TODO: ruolo e storia reali]',
   ab_values_h: 'Cosa teniamo fermo',
@@ -145,12 +145,12 @@ export const it = {
   card_details: 'Scopri il libro',
 
   /* ebook sales: thank-you page */
-  ty_meta_title: 'Grazie — Nava', ty_title: "Grazie per l'acquisto.",
+  ty_meta_title: 'Grazie — NaVa', ty_title: "Grazie per l'acquisto.",
   ty_msg: "Ti abbiamo inviato un'email con il link per scaricare il libro in PDF ed EPUB. Il link vale 72 ore e permette 5 download per ciascun file.",
   ty_help: "Non trovi l'email dopo qualche minuto? Controlla lo spam o scrivi a info@navaeditore.com con l'indirizzo usato per il pagamento.",
 
   /* ebook sales: download page */
-  dl_meta_title: 'Scarica i tuoi file — Nava', dl_title: 'Scarica i tuoi file',
+  dl_meta_title: 'Scarica i tuoi file — NaVa', dl_title: 'Scarica i tuoi file',
   dl_loading: 'Controllo il link…',
   dl_expires: 'Il link scade il', dl_remaining: 'download rimasti',
   dl_pdf: 'Scarica il PDF', dl_epub: "Scarica l'EPUB",

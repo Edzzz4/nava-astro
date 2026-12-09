@@ -88,7 +88,7 @@ const jsonLd = [
     numberOfPages: product.pages,
     datePublished: String(product.year),
     image: coverAbs,
-    publisher: { '@type': 'Organization', name: 'Nava Editore' },
+    publisher: { '@type': 'Organization', name: 'NaVa Editore' },
     url: pageUrl,
     offers: CURRENCIES.map((c) => ({
       '@type': 'Offer',
@@ -113,7 +113,7 @@ const jsonLd = [
 
 <Base
   {lang}
-  title={`${title} — Nava`}
+  title={`${title} — NaVa`}
   description={metaDescription}
   active="catalog"
   ogType="book"

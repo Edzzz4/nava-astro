@@ -15,7 +15,7 @@ const lang = Astro.params.lang as Lang;
 const C = COMPANY;
 ---
 
-<Legal {lang} title="Privacy Policy" description="Come Nava tratta i dati personali: acquisti, consegna degli ebook, modulo contatti, fornitori e diritti.">
+<Legal {lang} title="Privacy Policy" description="Come NaVa tratta i dati personali: acquisti, consegna degli ebook, modulo contatti, fornitori e diritti.">
   <h2>1. Titolare del trattamento</h2>
   <p>
     {sellerName()}, {companyPlace('it')}{C.kvk && `, KvK ${C.kvk}`}. Email: <a href={`mailto:${C.email}`}>{C.email}</a>.
