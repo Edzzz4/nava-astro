@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import BookCard from '../../components/BookCard.astro';
 import CategoryIcon from '../../components/CategoryIcon.astro';
 import Shelf from '../../components/Shelf.astro';
+import PosterCarousel from '../../components/PosterCarousel.astro';
 import Sep from '../../components/Sep.astro';
 import { activeCategories, productsFor } from '../../data/books';
 import { POSTERS } from '../../data/posters';
@@ -102,6 +103,11 @@ const jsonLd = [
       {featured.map((product) => <BookCard {product} {lang} />)}
     </div>
   </section>
+
+  <Sep />
+
+  <!-- POSTERS -->
+  <PosterCarousel {lang} />
 
   <Sep />
 

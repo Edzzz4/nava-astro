@@ -1,0 +1,118 @@
+---
+/**
+ * Home — horizontal poster carousel. Native scroll with snap points
+ * (touch, trackpad, keyboard all work without JS); the arrow buttons are
+ * progressive enhancement from src/scripts/carousel.ts. No autoplay.
+ */
+import { DEFAULT_CURRENCY, formatPrice } from '../data/books';
+import { POSTERS, POSTER_PRICES, posterOnSale } from '../data/posters';
+import { localePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const cur = DEFAULT_CURRENCY[lang];
+---
+
+<section class="container-x block" aria-labelledby="poster-carousel-h">
+  <div class="block-head">
+    <div>
+      <h2 id="poster-carousel-h" class="serif smallcaps block-title">{t('nav_posters')}</h2>
+      <p class="text-muted block-sub">{t('pc_sub')}</p>
+    </div>
+    <div class="head-side">
+      <a href={localePath(lang, 'poster/')} class="link-inline viewall">{t('pc_viewall')}</a>
+      <div class="arrows" data-carousel-nav hidden>
+        <button type="button" class="arrow" data-carousel-prev aria-label={t('pc_prev')} aria-controls="poster-track">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+        <button type="button" class="arrow" data-carousel-next aria-label={t('pc_next')} aria-controls="poster-track">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul id="poster-track" class="track" role="list" tabindex="0" aria-label={t('pc_label')} data-carousel>
+    {POSTERS.map((p) => (
+      <li class="slide">
+        <a href={localePath(lang, `poster/${p.id}/`)} class="poster-link">
+          <img
+            src={`/posters/${p.file}.webp`}
+            alt={`${t('ps_alt')} ${p.title[lang]}`}
+            width="800"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
+          <span class="cap">
+            <span class="serif name">{p.title[lang]}</span>
+            {posterOnSale(p) ? (
+              <span class="price">{formatPrice(POSTER_PRICES[cur], cur, lang)}</span>
+            ) : (
+              <span class="smallcaps text-muted soon">{t('ps_soon')}</span>
+            )}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script src="../scripts/carousel.ts"></script>
+
+<style>
+  .block { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+  @media (min-width: 768px) { .block { padding-top: var(--space-9); padding-bottom: var(--space-9); } }
+  .block-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-7);
+  }
+  .block-title { font-size: var(--text-4xl); }
+  .block-sub { max-width: 40ch; margin-top: var(--space-2); }
+  .head-side { display: flex; align-items: center; gap: var(--space-5); }
+  .viewall { font-size: var(--text-sm); }
+
+  .arrows { display: flex; gap: var(--space-2); }
+  .arrows[hidden] { display: none; }
+  .arrow {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--paper); color: var(--ink); cursor: pointer;
+    transition: border-color var(--speed) var(--ease), opacity var(--speed) var(--ease);
+  }
+  .arrow:hover:not(:disabled) { border-color: var(--ink); }
+  .arrow:disabled { opacity: 0.35; cursor: default; }
+  .arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .track {
+    list-style: none; margin: 0; padding: 0 0 var(--space-4);
+    display: grid; grid-auto-flow: column;
+    grid-auto-columns: 62%;
+    gap: var(--space-5);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: thin;
+  }
+  @media (min-width: 640px) { .track { grid-auto-columns: calc((100% - 2 * var(--space-5)) / 3); } }
+  @media (min-width: 1024px) { .track { grid-auto-columns: calc((100% - 4 * var(--space-5)) / 5); } }
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+  .track:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  .slide { scroll-snap-align: start; }
+  .poster-link { display: block; text-decoration: none; color: inherit; border-bottom: 0; }
+  .slide img {
+    display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover;
+    border-radius: var(--radius-sm); background: var(--surface);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--fg, #000) 8%, transparent);
+    -webkit-user-drag: none; user-select: none;
+    transition: transform var(--speed) var(--ease);
+  }
+  .poster-link:hover img { transform: translateY(-3px); }
+  .poster-link:hover .name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .cap { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-top: var(--space-3); }
+  .name { font-size: var(--text-lg); }
+  .price { font-size: var(--text-sm); white-space: nowrap; }
+  .soon { font-size: var(--text-xs, 0.75rem); }
+</style>
