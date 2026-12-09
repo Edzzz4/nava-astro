@@ -49,19 +49,18 @@ export const PRINT_GUIDE: Record<Lang, string> = {
 export const POSTER_PRICES: Record<Currency, number> = { EUR: 14.9, USD: 16.9 };
 
 const HI = { w: 3000, h: 4500 };
-const LO = { w: 1333, h: 2000 }; // high-res original not yet supplied
 
 export const POSTERS: Poster[] = [
-  { id: 'poster-costruttivista', file: '01_costruttivista', title: { it: 'Costruttivista', en: 'Constructivist' }, master: LO },
-  { id: 'poster-tramonto', file: '02_tramonto', title: { it: 'Tramonto', en: 'Sunset' }, master: LO },
-  { id: 'poster-salvia', file: '03_salvia', title: { it: 'Salvia', en: 'Sage' }, master: LO },
-  { id: 'poster-raggi', file: '04_raggi', title: { it: 'Raggi', en: 'Rays' }, master: LO },
-  { id: 'poster-finestre-terra', file: '05_finestre-terra', title: { it: 'Finestre, terra', en: 'Windows, earth' }, master: LO },
-  { id: 'poster-alba-marina', file: '06_alba-marina', title: { it: 'Alba marina', en: 'Sea dawn' }, master: LO },
-  { id: 'poster-arco-blu', file: '07_arco-blu', title: { it: 'Arco blu', en: 'Blue arch' }, master: LO },
-  { id: 'poster-pastelli', file: '08_pastelli', title: { it: 'Pastelli', en: 'Pastels' }, master: LO },
-  { id: 'poster-arcobaleno', file: '09_arcobaleno', title: { it: 'Arcobaleno', en: 'Rainbow' }, master: LO },
-  { id: 'poster-finestre-verdi', file: '10_finestre-verdi', title: { it: 'Finestre, verde', en: 'Windows, green' }, master: LO },
+  { id: 'poster-costruttivista', file: '01_costruttivista', title: { it: 'Costruttivista', en: 'Constructivist' }, master: HI },
+  { id: 'poster-tramonto', file: '02_tramonto', title: { it: 'Tramonto', en: 'Sunset' }, master: HI },
+  { id: 'poster-salvia', file: '03_salvia', title: { it: 'Salvia', en: 'Sage' }, master: HI },
+  { id: 'poster-raggi', file: '04_raggi', title: { it: 'Raggi', en: 'Rays' }, master: HI },
+  { id: 'poster-finestre-terra', file: '05_finestre-terra', title: { it: 'Finestre, terra', en: 'Windows, earth' }, master: HI },
+  { id: 'poster-alba-marina', file: '06_alba-marina', title: { it: 'Alba marina', en: 'Sea dawn' }, master: HI },
+  { id: 'poster-arco-blu', file: '07_arco-blu', title: { it: 'Arco blu', en: 'Blue arch' }, master: HI },
+  { id: 'poster-pastelli', file: '08_pastelli', title: { it: 'Pastelli', en: 'Pastels' }, master: HI },
+  { id: 'poster-arcobaleno', file: '09_arcobaleno', title: { it: 'Arcobaleno', en: 'Rainbow' }, master: HI },
+  { id: 'poster-finestre-verdi', file: '10_finestre-verdi', title: { it: 'Finestre, verde', en: 'Windows, green' }, master: HI },
   { id: 'poster-archi', file: '11_archi', title: { it: 'Archi', en: 'Arches' }, master: HI },
   { id: 'poster-progetto', file: '12_progetto', title: { it: 'Progetto', en: 'Blueprint' }, master: HI },
   { id: 'poster-brutalista', file: '13_brutalista', title: { it: 'Brutalista', en: 'Brutalist' }, master: HI },
