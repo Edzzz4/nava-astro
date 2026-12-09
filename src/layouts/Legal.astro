@@ -20,7 +20,7 @@ const { lang, title, description, updated = '05/12/2026' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<Base {lang} title={`${title} — Nava`} {description}>
+<Base {lang} title={`${title} — NaVa`} {description}>
   <div class="container-x page">
     {lang !== 'it' && (
       <p class="notice" role="note">{t('legal_en_note')}</p>

@@ -7,7 +7,7 @@ const SITE = 'https://navaeditore.com';
 /** @param {import('./src/data/books.ts').Product} p */
 const productUrl = (p) => `${SITE}/${p.lang}/catalogo/${p.id}/`;
 
-// Nava — static multilingual site (IT default, EN).
+// NaVa — static multilingual site (IT default, EN).
 // Output is 100% static (dist/), deployed on Netlify.
 export default defineConfig({
   site: 'https://navaeditore.com',

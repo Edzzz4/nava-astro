@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava posters: digital high-resolution downloads, sold one by one
+   NaVa posters: digital high-resolution downloads, sold one by one
    or as collections. Shown on /<lang>/poster/ and /<lang>/poster/<id>/.
 
    Web images (800 × 1200 WebP) live in public/posters/<file>.webp.
@@ -83,8 +83,8 @@ export const POSTER_SETS: PosterSet[] = [
     id: 'poster-collezione-completa',
     title: { it: 'Collezione completa', en: 'Complete Collection' },
     lead: {
-      it: 'Tutti i quindici poster di Nava Editore in un solo acquisto.',
-      en: 'All fifteen Nava Editore posters in a single purchase.',
+      it: 'Tutti i quindici poster di NaVa Editore in un solo acquisto.',
+      en: 'All fifteen NaVa Editore posters in a single purchase.',
     },
     posters: POSTERS.map((p) => p.id),
     prices: { EUR: 119, USD: 135 },

@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava i18n — type-safe lookup + routing helpers.
+   NaVa i18n — type-safe lookup + routing helpers.
 
    Usage in a page/component:
      const t = useTranslations(lang);

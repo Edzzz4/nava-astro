@@ -40,6 +40,6 @@ export async function watermarkPdf(pdfBytes, { email, ref, lang }) {
   }
 
   doc.setSubject(text);
-  doc.setKeywords(['Nava Editore', ref]);
+  doc.setKeywords(['NaVa Editore', ref]);
   return doc.save();
 }

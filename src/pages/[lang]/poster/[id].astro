@@ -76,7 +76,7 @@ const jsonLd = [
     name: title,
     description,
     image: imageAbs,
-    brand: { '@type': 'Brand', name: 'Nava Editore' },
+    brand: { '@type': 'Brand', name: 'NaVa Editore' },
     url: pageUrl,
     ...(onSale && {
       offers: CURRENCIES.map((c) => ({
@@ -102,7 +102,7 @@ const jsonLd = [
 
 <Base
   {lang}
-  title={`${title} — ${t('nav_posters')} Nava`}
+  title={`${title} — ${t('nav_posters')} NaVa`}
   description={description.slice(0, 160)}
   active="posters"
   {alternates}

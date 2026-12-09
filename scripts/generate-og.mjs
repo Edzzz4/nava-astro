@@ -62,7 +62,7 @@ for (const product of products) {
   const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="#FAF8F4"/>
     <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#E4DECE" stroke-width="2"/>
-    <text x="520" y="130" font-family="Georgia, serif" font-size="20" letter-spacing="5" fill="#5B554C">NAVA · EDITORE INDIPENDENTE</text>
+    <text x="520" y="130" font-family="Georgia, serif" font-size="20" letter-spacing="5" fill="#5B554C">NaVa · EDITORE INDIPENDENTE</text>
     ${titleSvg}
     <rect x="520" y="${afterTitle + 36}" width="150" height="7" fill="#7B2D26"/>
     <text x="520" y="${afterTitle + 96}" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#5B554C">${esc(product.author)}</text>
@@ -75,6 +75,20 @@ for (const product of products) {
     .toFile(new URL(`${product.id}.png`, OUT).pathname);
   console.log(`og/${product.id}.png`);
 }
+
+/* og-default.png: site-wide share card (home and every page without its own) */
+const ogDefault = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF8F4"/>
+  <rect x="36" y="36" width="1128" height="558" fill="none" stroke="#E4DECE" stroke-width="2"/>
+  <text x="600" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="9" fill="#5B554C">EDITORE INDIPENDENTE</text>
+  <text x="600" y="365" text-anchor="middle" font-family="Georgia, serif" font-size="210" font-weight="700" fill="#1A1A1A">NaVa</text>
+  <rect x="480" y="420" width="240" height="9" fill="#7B2D26"/>
+  <text x="600" y="520" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#5B554C">Libri che valgono la libreria · dal 2019</text>
+</svg>`;
+await sharp(Buffer.from(ogDefault))
+  .png()
+  .toFile(new URL('../public/og-default.png', import.meta.url).pathname);
+console.log('og-default.png');
 
 /* apple-touch-icon: full-bleed square, iOS applies its own mask */
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">

@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava — single source of truth for the catalog (typed).
+   NaVa — single source of truth for the catalog (typed).
 
    EXTENSION POINT — add an edition (one record per language edition):
    copy an object in `products`, change the fields, drop a cover in
@@ -172,7 +172,7 @@ export const products: Product[] = [
     title: 'Le Dritte. In cucina',
     subtitle: '100 cose che nessuno ti dice ai fornelli',
     series: 'Le Dritte, 1',
-    author: 'Nava Editore',
+    author: 'NaVa Editore',
     category: 'cookbook',
     prices: PRICES_DRITTE,
     stripe: stripeIds('le-dritte-in-cucina'),
@@ -195,7 +195,7 @@ export const products: Product[] = [
     ],
     closing: [
       'Con gli schemi delle temperature al cuore della carne e della frittura, e un indice per parola chiave. Si legge in ordine o aprendo a caso.',
-      'Il primo volume della collana Le Dritte di Nava Editore.',
+      'Il primo volume della collana Le Dritte di NaVa Editore.',
     ],
   },
   {
@@ -205,7 +205,7 @@ export const products: Product[] = [
     title: 'Le Dritte. In the Kitchen',
     subtitle: '100 Things Nobody Tells You at the Stove',
     series: 'Le Dritte, 1',
-    author: 'Nava Editore',
+    author: 'NaVa Editore',
     category: 'cookbook',
     prices: PRICES_DRITTE,
     stripe: stripeIds('le-dritte-in-the-kitchen'),
@@ -228,7 +228,7 @@ export const products: Product[] = [
     ],
     closing: [
       'Temperatures in Fahrenheit and Celsius, charts for safe internal temperatures and frying, and a keyword index. Read it in order or open it anywhere.',
-      'The first volume in the Le Dritte series from Nava Editore. Le dritte is Italian for tips.',
+      'The first volume in the Le Dritte series from NaVa Editore. Le dritte is Italian for tips.',
     ],
   },
   {
@@ -237,7 +237,7 @@ export const products: Product[] = [
     work: 'detersivi',
     title: 'Detersivi fatti in casa',
     subtitle: '80 ricette naturali per bucato, cucina, bagno e ogni superficie',
-    author: 'Nava Editore',
+    author: 'NaVa Editore',
     category: 'fai-da-te',
     prices: PRICES_DETERSIVI,
     stripe: stripeIds('detersivi-fatti-in-casa'),
@@ -268,7 +268,7 @@ export const products: Product[] = [
     work: 'detersivi',
     title: 'Homemade Cleaning Products',
     subtitle: '80 Natural Recipes for Laundry, Kitchen, Bathroom and Every Surface',
-    author: 'Nava Editore',
+    author: 'NaVa Editore',
     category: 'fai-da-te',
     prices: PRICES_DETERSIVI,
     stripe: stripeIds('homemade-cleaning-products'),

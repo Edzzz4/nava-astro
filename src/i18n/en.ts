@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava i18n — English.
+   NaVa i18n — English.
    Typed as `Dictionary`: a missing or extra key fails the build.
    ───────────────────────────────────────────────────────────── */
 
@@ -7,15 +7,15 @@ import type { Dictionary } from './it';
 
 export const en: Dictionary = {
   /* meta */
-  site_name: 'Nava',
-  meta_home_title: 'Nava — Books worth shelf space',
-  meta_home_desc: 'Nava, an independent publisher. Curated ebooks in PDF and EPUB, ready to download.',
-  meta_catalog_title: 'Catalog — Nava',
-  meta_catalog_desc: 'The full Nava catalog: filter by category, search and sort every title.',
-  meta_about_title: 'About — Nava',
-  meta_posters_title: 'Posters — Nava',
-  meta_posters_desc: 'Nava Editore posters: shapes, colours and architecture.',
-  ps_kicker: 'Posters', ps_title: 'Posters', ps_lead: 'Shapes, colours and architecture. High-resolution digital files to print wherever you like, at the size you prefer.', ps_alt: 'Nava Editore poster:',
+  site_name: 'NaVa',
+  meta_home_title: 'NaVa — Books worth shelf space',
+  meta_home_desc: 'NaVa, an independent publisher. Curated ebooks in PDF and EPUB, ready to download.',
+  meta_catalog_title: 'Catalog — NaVa',
+  meta_catalog_desc: 'The full NaVa catalog: filter by category, search and sort every title.',
+  meta_about_title: 'About — NaVa',
+  meta_posters_title: 'Posters — NaVa',
+  meta_posters_desc: 'NaVa Editore posters: shapes, colours and architecture.',
+  ps_kicker: 'Posters', ps_title: 'Posters', ps_lead: 'Shapes, colours and architecture. High-resolution digital files to print wherever you like, at the size you prefer.', ps_alt: 'NaVa Editore poster:',
   ps_count_word: 'posters', ps_sets_h: 'Collections', ps_singles_h: 'Single posters', ps_back: 'All posters',
   ps_soon: 'Coming soon', ps_soon_note: 'The high-resolution file is in preparation: this poster is not on sale yet.',
   ps_set_soon_note: 'Some posters in this collection are not on sale yet.',
@@ -31,9 +31,9 @@ export const en: Dictionary = {
   ps_license_note: 'Personal-use licence: you may print the poster for your home or give a print as a gift. You may not resell the file or the prints, or use them commercially.',
   ps_desc_single: 'a high-resolution digital file to print, with a print guide.',
   pc_sub: 'Shapes, colours and architecture: high-resolution files to print.', pc_viewall: 'See all posters', pc_label: 'Featured posters', pc_prev: 'Previous posters', pc_next: 'Next posters',
-  meta_about_desc: 'The story of Nava, an independent publisher: mission and values.',
-  meta_contact_title: 'Contact — Nava',
-  meta_contact_desc: 'Contact Nava for press, foreign rights and manuscript submissions.',
+  meta_about_desc: 'The story of NaVa, an independent publisher: mission and values.',
+  meta_contact_title: 'Contact — NaVa',
+  meta_contact_desc: 'Contact NaVa for press, foreign rights and manuscript submissions.',
   meta_book_desc_prefix: 'by',
 
   /* a11y */
@@ -68,7 +68,7 @@ export const en: Dictionary = {
   feat_title: 'New releases', feat_sub: 'Our latest books.',
   feat_viewall: 'See the full catalog',
   shelf_title: 'The shelf', shelf_sub: 'The whole catalog, spine by spine. Pull one out.',
-  why_title: 'Why Nava',
+  why_title: 'Why NaVa',
   why1_h: 'Curated catalog', why1_p: "Few titles, each chosen one by one. No filler: if it's in the catalog, it earns its shelf.",
   why2_h: 'Independent', why2_p: 'No conglomerate behind us. We decide what to publish based on the books, not the trends.',
   why3_h: 'Yours right away', why3_p: 'DRM-free PDF and EPUB, ready to download as soon as you pay, for computer, tablet and e-reader.',
@@ -76,7 +76,7 @@ export const en: Dictionary = {
   nl_label: 'Email address', nl_ph: 'Your email', nl_btn: 'Subscribe',
 
   /* catalog */
-  catpg_title: 'Catalog', catpg_sub: 'Every Nava title, in one place.',
+  catpg_title: 'Catalog', catpg_sub: 'Every NaVa title, in one place.',
   cat_other: 'Other categories', cat_all_titles: 'All titles in this series',
   filter_title: 'Categories', filter_all: 'All categories',
   search_label: 'Search the catalog', search_ph: 'Search title or author…',
@@ -94,7 +94,7 @@ export const en: Dictionary = {
 
   /* about */
   ab_kicker: 'About', ab_title: 'A small publisher, on purpose.',
-  ab_lead: 'Nava was founded in 2019 by two stubborn readers convinced that a book should earn the space it takes up.',
+  ab_lead: 'NaVa was founded in 2019 by two stubborn readers convinced that a book should earn the space it takes up.',
   ab_story_h: 'Our story',
   ab_story_p1: 'We started in a room with two desks and a pile of manuscripts no one else wanted. We were looking for books that felt necessary, not just sellable — and we wanted them done well: clear, precise, made to be used.',
   ab_story_p2: "Today we publish a few dozen titles a year across nine series. We still read every manuscript to the end, and still say no almost every time. That's how the catalog stays curated.",
@@ -103,7 +103,7 @@ export const en: Dictionary = {
   ab_team_h: 'The people', ab_team_sub: 'Two partners, no marketing department.',
   ab_team_photo_ph: 'Duo photo coming soon',
   ed_name: 'Edoardo', ed_role: 'Co-founder · Editorial',
-  ed_bio: 'Chooses the titles, works with the authors, and reads too late at night. Before Nava he spent ten years in trade publishing.',
+  ed_bio: 'Chooses the titles, works with the authors, and reads too late at night. Before NaVa he spent ten years in trade publishing.',
   lu_name: 'Luca', lu_role: 'Co-founder · Production & design',
   lu_bio: '[TODO: real role and background]',
   ab_values_h: 'What we hold to',
@@ -144,12 +144,12 @@ export const en: Dictionary = {
   card_details: 'See the book',
 
   /* ebook sales: thank-you page */
-  ty_meta_title: 'Thank you — Nava', ty_title: 'Thank you for your purchase.',
+  ty_meta_title: 'Thank you — NaVa', ty_title: 'Thank you for your purchase.',
   ty_msg: 'We have emailed you the link to download the book as PDF and EPUB. The link is valid for 72 hours and allows 5 downloads of each file.',
   ty_help: "Can't find the email after a few minutes? Check your spam folder or write to info@navaeditore.com with the address you used to pay.",
 
   /* ebook sales: download page */
-  dl_meta_title: 'Download your files — Nava', dl_title: 'Download your files',
+  dl_meta_title: 'Download your files — NaVa', dl_title: 'Download your files',
   dl_loading: 'Checking your link…',
   dl_expires: 'The link expires on', dl_remaining: 'downloads left',
   dl_pdf: 'Download the PDF', dl_epub: 'Download the EPUB',

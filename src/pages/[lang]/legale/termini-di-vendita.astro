@@ -16,7 +16,7 @@ const lang = Astro.params.lang as Lang;
 const C = COMPANY;
 ---
 
-<Legal {lang} title="Termini di vendita" description="Condizioni di vendita di ebook e poster digitali Nava: prezzi, pagamento, consegna, licenza, recesso e reclami.">
+<Legal {lang} title="Termini di vendita" description="Condizioni di vendita di ebook e poster digitali NaVa: prezzi, pagamento, consegna, licenza, recesso e reclami.">
   <h2>1. Chi vende</h2>
   <p>
     Gli ebook e i poster digitali venduti su navaeditore.com sono offerti da {C.legalName ? `${C.legalName}, impresa individuale (${C.legalForm}) che opera con il marchio ${C.brand}` : C.brand}, con sede {C.address ? `in ${companyPlace('it')}` : 'nei Paesi Bassi'}{C.kvk && `, iscritta alla Camera di commercio olandese (KvK) con il numero ${C.kvk}`}{C.vat && `, partita IVA ${C.vat}`}.
@@ -98,7 +98,7 @@ const C = COMPANY;
   <p>
     Si applica la legge olandese. Se sei un consumatore residente in un altro paese, conservi la
     protezione delle norme del tuo paese che non si possono derogare per contratto. Per un reclamo scrivi a <a href={`mailto:${C.email}`}>{C.email}</a>: rispondiamo entro 14 giorni dal ricevimento. Se serve più tempo, entro 14 giorni ti confermiamo il ricevimento e ti diciamo quando avrai una risposta completa.
-    Nava non aderisce a organismi di risoluzione alternativa delle controversie. Resta sempre possibile rivolgersi al giudice competente.
+    NaVa non aderisce a organismi di risoluzione alternativa delle controversie. Resta sempre possibile rivolgersi al giudice competente.
   </p>
 
   <h2>10. Modifiche</h2>

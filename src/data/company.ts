@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Nava — legal identity of the seller (single source of truth).
+   NaVa — legal identity of the seller (single source of truth).
    Used by the footer, the legal pages and the delivery email.
 
    Empty fields are not shown on the site. While any of legalName,
@@ -16,7 +16,7 @@ export const COMPANY = {
   /** e.g. B.V., eenmanszaak. */
   legalForm: 'eenmanszaak',
   /** Brand used on the site; not a registered company name. */
-  brand: 'Nava Editore',
+  brand: 'NaVa Editore',
   /** Street, number, postcode, city. Empty = not shown yet. */
   address: '',
   country: { it: 'Paesi Bassi', en: 'the Netherlands' } satisfies Record<Lang, string>,
