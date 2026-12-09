@@ -6,7 +6,7 @@
       the payment in the Stripe Dashboard);
    3. emails the personal download link via Resend.
    Idempotent: Stripe retries, and a session already delivered is skipped. */
-import { productById } from '../../src/data/books.ts';
+import { sellableById } from '../../src/data/shop.ts';
 import { deliveryEmail, sendEmail } from '../lib/email.js';
 import { guarded, isProduction, stripeClient, trustedOrigin } from '../lib/site.js';
 import { getOrder, saveOrder } from '../lib/stores.js';
@@ -51,26 +51,30 @@ async function fulfill(stripe, session, paidAt) {
   const existing = await getOrder(session.id);
   if (existing?.emailSentAt) return;
 
-  const product = productById(session.metadata?.product ?? '');
+  const product = sellableById(session.metadata?.product ?? '');
   // Throw → 500 → Stripe retries and shows the failure in the Dashboard.
   if (!product) throw new Error(`webhook: unknown product "${session.metadata?.product}" in ${session.id}`);
   const email = session.customer_details?.email;
   if (!email) throw new Error(`webhook: no customer email in ${session.id}`);
 
+  const lang = product.lang ?? (session.metadata?.lang === 'it' ? 'it' : 'en');
+  const files = product.files(lang);
   const now = Date.now();
   const order = existing ?? {
     id: session.id,
     livemode: session.livemode,
     product: product.id,
-    lang: product.lang,
-    // Printed in the PDF footer at download time (personal copy watermark).
+    kind: product.kind,
+    lang,
+    // Printed in the ebook PDF footer at download time (personal copy watermark).
     email,
-    files: { pdf: product.files.pdf, epub: product.files.epub },
+    // key → blob key in the "books" store
+    files: Object.fromEntries(files.map((f) => [f.key, f.blob])),
     amount: session.amount_total,
     currency: session.currency,
     createdAt: new Date(now).toISOString(),
     expires: new Date(now + TTL_HOURS * 3600 * 1000).toISOString(),
-    downloads: { pdf: 0, epub: 0 },
+    downloads: Object.fromEntries(files.map((f) => [f.key, 0])),
     consent: {
       termsOfService: session.consent?.terms_of_service ?? 'missing',
       version: session.metadata?.consent_version ?? 'unknown',
@@ -97,7 +101,8 @@ async function fulfill(stripe, session, paidAt) {
   const link = `${site}/${order.lang}/download/#t=${token}`;
   const mail = deliveryEmail({
     lang: order.lang,
-    title: product.title,
+    kind: product.kind,
+    title: product.title[order.lang],
     link,
     expires: order.expires,
     orderRef: order.id.slice(-10),

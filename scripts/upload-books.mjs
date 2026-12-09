@@ -1,13 +1,16 @@
 /* ─────────────────────────────────────────────────────────────
-   Uploads the ebook files of every edition in src/data/books.ts to
-   the PRIVATE Netlify Blobs store "books" of the linked site.
-   Files are read from the production folder, never from this repo
-   (the repo is public and .gitignore blocks *.pdf / *.epub).
+   Uploads every file delivered after a purchase (src/data/shop.ts:
+   ebook PDF/EPUB, poster JPG, print guides) to the PRIVATE Netlify
+   Blobs store "books" of the linked site. Only items on sale.
+   Files are read from ~/Desktop/nava-libri, never from this repo
+   (the repo is public and .gitignore blocks *.pdf / *.epub / poster_*.jpg).
 
      node scripts/upload-books.mjs           # check files, show the plan
      node scripts/upload-books.mjs --apply   # upload (needs `netlify link`)
+     node scripts/upload-books.mjs --apply --only=poster_   # only matching names
 
-   BOOKS_DIR defaults to ~/Desktop/nava-libri/releases. The Netlify CLI
+   NAVA_DIR defaults to ~/Desktop/nava-libri (sources: releases/…,
+   poster/originali/…, poster/guida/…). The Netlify CLI
    command defaults to `npx netlify-cli`; override with NETLIFY_BIN.
    Note: `netlify dev` uses a separate local store, seeded by the
    git-ignored netlify/functions/dev-seed-books.js.
@@ -17,15 +20,16 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { products } from '../src/data/books.ts';
+import { allDeliveryFiles } from '../src/data/shop.ts';
 
 const apply = process.argv.includes('--apply');
-const root = process.env.BOOKS_DIR ?? join(homedir(), 'Desktop', 'nava-libri', 'releases');
+const root = process.env.NAVA_DIR ?? join(homedir(), 'Desktop', 'nava-libri');
 const [bin, ...binArgs] = (process.env.NETLIFY_BIN ?? 'npx netlify-cli').split(' ');
 
-const files = products.flatMap((p) =>
-  [p.files.pdf, p.files.epub].map((name) => ({ name, path: join(root, p.files.version, name) }))
-);
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
+const files = allDeliveryFiles()
+  .map((f) => ({ name: f.blob, path: join(root, f.source) }))
+  .filter((f) => !only || f.name.includes(only));
 
 let missing = 0;
 for (const f of files) {

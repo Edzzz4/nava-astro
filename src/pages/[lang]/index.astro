@@ -6,6 +6,7 @@ import CategoryIcon from '../../components/CategoryIcon.astro';
 import Shelf from '../../components/Shelf.astro';
 import Sep from '../../components/Sep.astro';
 import { activeCategories, productsFor } from '../../data/books';
+import { POSTERS } from '../../data/posters';
 import { LANGUAGES, localePath, useTranslations, type Lang } from '../../i18n';
 
 export function getStaticPaths() {
@@ -79,6 +80,13 @@ const jsonLd = [
           </a>
         </li>
       ))}
+      <li>
+        <a href={localePath(lang, 'poster/')} class="cat-card reveal" data-category="poster">
+          <span class="cat-icon"><CategoryIcon slug="poster" /></span>
+          <h3 class="serif cat-name">{t('nav_posters')}</h3>
+          <span class="text-muted cat-count">{POSTERS.length} {t('ps_count_word')}</span>
+        </a>
+      </li>
     </ul>
   </section>
 

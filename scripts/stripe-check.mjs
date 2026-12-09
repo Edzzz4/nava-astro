@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────
    READ-ONLY readiness check of a Stripe account against
-   src/data/books.ts. Changes nothing, prints no secrets.
+   src/data/shop.ts (ebooks, posters, collections on sale). Changes nothing, prints no secrets.
 
      npm run stripe:check          # sandbox key from .env
      npm run stripe:check:live     # live key from .env.live (git-ignored)
@@ -10,7 +10,8 @@
    ───────────────────────────────────────────────────────────── */
 
 import Stripe from 'stripe';
-import { CURRENCIES, STRIPE_TAX_CODE, TAX_INCLUSIVE, products } from '../src/data/books.ts';
+import { CURRENCIES, TAX_INCLUSIVE } from '../src/data/books.ts';
+import { SELLABLES } from '../src/data/shop.ts';
 
 const key = process.env.STRIPE_SECRET_KEY ?? '';
 const m = /^(sk|rk)_(test|live)_/.exec(key);
@@ -74,8 +75,8 @@ if (regs) {
     : bad('no active tax registration: automatic tax would collect 0 (ask the tax advisor which ones)');
 }
 
-section('Products and prices (src/data/books.ts)');
-for (const p of products) {
+section('Products and prices (src/data/shop.ts)');
+for (const p of SELLABLES.filter((x) => x.onSale)) {
   const prod = await read(p.stripe.product, () => stripe.products.retrieve(p.stripe.product));
   if (!prod) {
     bad(`${p.stripe.product}: product missing (npm run stripe:setup)`);
@@ -83,8 +84,8 @@ for (const p of products) {
   }
   const issues = [];
   if (!prod.active) issues.push('inactive');
-  if (prod.tax_code !== STRIPE_TAX_CODE) issues.push(`tax_code ${prod.tax_code}`);
-  if (prod.name !== p.title) issues.push('name differs');
+  if (prod.tax_code !== p.taxCode) issues.push(`tax_code ${prod.tax_code}`);
+  if (prod.name !== p.stripeName) issues.push('name differs');
   for (const c of CURRENCIES) {
     const { data } = await stripe.prices.list({ lookup_keys: [p.stripe.lookupKeys[c]], active: true, limit: 1 });
     const pr = data[0];
