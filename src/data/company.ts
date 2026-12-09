@@ -27,6 +27,13 @@ export const COMPANY = {
   email: 'info@navaeditore.com',
 };
 
+/**
+ * Owner override (decided 2026-12-09): sell live even while legalName,
+ * address and vat are not shown. The KvK number stays in the footer.
+ * Set to false to block live checkout again until the data are complete.
+ */
+export const SELL_WITH_INCOMPLETE_DATA = true;
+
 /** True while a field required to sell is empty or still a placeholder. */
 export function companyIncomplete(): boolean {
   const { legalName, address, kvk, vat } = COMPANY;
