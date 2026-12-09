@@ -30,6 +30,7 @@ export const en: Dictionary = {
   ps_uk_note: 'In the United Kingdom? Direct sales are not available there yet.',
   ps_license_note: 'Personal-use licence: you may print the poster for your home or give a print as a gift. You may not resell the file or the prints, or use them commercially.',
   ps_desc_single: 'a high-resolution digital file to print, with a print guide.',
+  pc_sub: 'Shapes, colours and architecture: high-resolution files to print.', pc_viewall: 'See all posters', pc_label: 'Featured posters', pc_prev: 'Previous posters', pc_next: 'Next posters',
   meta_about_desc: 'The story of Nava, an independent publisher: mission and values.',
   meta_contact_title: 'Contact — Nava',
   meta_contact_desc: 'Contact Nava for press, foreign rights and manuscript submissions.',

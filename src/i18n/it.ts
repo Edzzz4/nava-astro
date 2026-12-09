@@ -31,6 +31,7 @@ export const it = {
   ps_uk_note: 'Sei nel Regno Unito? Per ora la vendita diretta non è disponibile.',
   ps_license_note: 'Licenza per uso personale: puoi stampare il poster per casa tua o regalarne una stampa. Non puoi rivendere il file o le stampe né usarli per fini commerciali.',
   ps_desc_single: 'file digitale in alta risoluzione da stampare, con guida alla stampa.',
+  pc_sub: 'Forme, colori e architetture: file in alta risoluzione da stampare.', pc_viewall: 'Vedi tutti i poster', pc_label: 'Poster in evidenza', pc_prev: 'Poster precedenti', pc_next: 'Poster successivi',
   meta_about_desc: 'La storia di Nava, editore indipendente: missione e valori.',
   meta_contact_title: 'Contatti — Nava',
   meta_contact_desc: 'Contatta Nava: stampa, diritti esteri, manoscritti.',
