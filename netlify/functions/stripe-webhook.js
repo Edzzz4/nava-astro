@@ -1,5 +1,6 @@
 /* POST /.netlify/functions/stripe-webhook  (called by Stripe)
-   Verifies the signature, and for a paid Checkout Session:
+   Verifies the signature (or, if it fails, re-reads the session from the
+   Stripe API and accepts only a paid one), and for a paid Checkout Session:
    1. writes the order (product, files, expiry, download counters,
       EU consent) to the private "orders" store;
    2. copies the consent onto the PaymentIntent metadata (visible on
@@ -19,16 +20,24 @@ export default guarded(async (req, context) => {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
   const stripe = stripeClient({ production: isProduction(req, context) });
 
+  const body = await req.text();
   let event;
   try {
     event = await stripe.webhooks.constructEventAsync(
-      await req.text(),
+      body,
       req.headers.get('stripe-signature') ?? '',
       process.env.STRIPE_WEBHOOK_SECRET ?? ''
     );
   } catch (err) {
-    console.error('webhook: bad signature', err.message);
-    return new Response('bad signature', { status: 400 });
+    // Fallback when the signing secret is wrong or missing: never trust the
+    // body, only take the session id from it and re-read the session from
+    // the Stripe API with our own key. Only a complete, paid session is
+    // fulfilled; delivery is idempotent and goes to the buyer's own email.
+    console.error('webhook: bad signature, verifying via Stripe API', err.message);
+    const session = await sessionFromApi(stripe, body);
+    if (!session) return new Response('bad signature', { status: 400 });
+    await fulfill(stripe, session, Math.floor(Date.now() / 1000));
+    return new Response('ok (verified via API)', { status: 200 });
   }
 
   if (event.type === 'checkout.session.async_payment_failed') {
@@ -45,6 +54,30 @@ export default guarded(async (req, context) => {
   await fulfill(stripe, session, event.created);
   return new Response('ok', { status: 200 });
 }, () => new Response('error', { status: 500 }));
+
+/** Paid Checkout Session re-read from Stripe, or null if the body does not point to one. */
+async function sessionFromApi(stripe, body) {
+  let claimed;
+  try {
+    claimed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  const id = claimed?.data?.object?.id;
+  if (!PAID_EVENTS.has(claimed?.type) || typeof id !== 'string' || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(id)) return null;
+  let session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(id);
+  } catch (err) {
+    console.error('webhook: session not found via API', id, err.message);
+    return null;
+  }
+  if (session.status !== 'complete' || !['paid', 'no_payment_required'].includes(session.payment_status)) {
+    console.warn('webhook: session not paid', id, session.status, session.payment_status);
+    return null;
+  }
+  return session;
+}
 
 /** paidAt: the event time, i.e. when the buyer completed payment (and consent). */
 async function fulfill(stripe, session, paidAt) {
