@@ -74,10 +74,27 @@ async function init(): Promise<void> {
       button.disabled = remaining <= 0;
     };
     render();
-    // The response is an attachment: the page stays, so count locally.
-    form.addEventListener('submit', () => {
-      remaining = Math.max(0, remaining - 1);
-      setTimeout(render, 0); // after the browser has read the form
+    // Ask for a ticket URL, then open it with a plain GET navigation:
+    // iOS Safari re-requests downloads with GET and must never see the POST.
+    // Without JS the form still posts and gets a 303 to the same URL.
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = (await res.json()) as { url?: string; remaining?: number; error?: string };
+        if (!res.ok || !data.url) return fail(data.error ?? 'generic');
+        remaining = data.remaining ?? Math.max(0, remaining - 1);
+        location.assign(data.url);
+      } catch {
+        fail('generic');
+      } finally {
+        render();
+      }
     });
     list.append(item);
   }
