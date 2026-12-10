@@ -1,7 +1,12 @@
 /* /.netlify/functions/download
    GET  ?t=<token>          → JSON status for the download page
                               { title, expires, files: [{ key, label, remaining }] }
-   POST t=<token>&file=<key> → the file, from the private "books" store
+   POST t=<token>&file=<key> → counts the download, then 303 to
+                              GET ?d=<ticket> (signed, order + file, 10 minutes)
+   GET  ?d=<ticket>         → the file, from the private "books" store.
+   The GET step exists because iOS Safari re-requests a POST download
+   with a plain GET: the ticket URL can be fetched again within its
+   lifetime without counting twice.
    The order lists its files as { key: blobKey } (ebook: pdf, epub;
    poster: "01"…"15" JPG + "guide" PDF).
    Checks: HMAC signature, 72-hour expiry, 5 downloads per file.
@@ -15,7 +20,9 @@ import { sellableById } from '../../src/data/shop.ts';
 import { watermarkPdf } from '../lib/watermark.js';
 import { guarded, json } from '../lib/site.js';
 import { booksStore, getOrder, saveOrder } from '../lib/stores.js';
-import { MAX_DOWNLOADS, verifyToken } from '../lib/token.js';
+import { MAX_DOWNLOADS, signToken, verifyToken } from '../lib/token.js';
+
+const TICKET_SECONDS = 600;
 
 const TYPES = { pdf: 'application/pdf', epub: 'application/epub+zip', jpg: 'image/jpeg' };
 const typeOf = (blob) => TYPES[blob.split('.').pop()] ?? 'application/octet-stream';
@@ -25,7 +32,7 @@ const watermarked = (order, blob) => (order.kind ?? 'ebook') === 'ebook' && blob
 /** → { order, exp } | { error, order? } */
 async function check(token) {
   const v = verifyToken(token);
-  if (v.error === 'invalid') return { error: 'invalid' };
+  if (v.error === 'invalid' || v.payload?.f !== undefined) return { error: 'invalid' }; // tickets are not links
   const order = await getOrder(v.payload.o);
   if (!order) return { error: 'invalid' };
   if (v.error === 'expired') return { error: 'expired', order };
@@ -33,7 +40,10 @@ async function check(token) {
 }
 
 export default guarded(async (req) => {
-  if (req.method === 'GET') return status(req);
+  if (req.method === 'GET') {
+    const ticket = new URL(req.url).searchParams.get('d');
+    return ticket ? serve(ticket) : status(req);
+  }
   if (req.method === 'POST') return deliver(req);
   return json({ error: 'method' }, 405, { Allow: 'GET, POST' });
 });
@@ -78,28 +88,42 @@ async function deliver(req) {
   if (!Object.hasOwn(order.files ?? {}, kind)) return back('invalid');
   if ((order.downloads?.[kind] ?? 0) >= MAX_DOWNLOADS) return back('limit');
 
+  // Count now (one click = one download), then hand over a short-lived
+  // ticket URL that serves the file with a plain GET.
+  order.downloads = { ...order.downloads, [kind]: (order.downloads?.[kind] ?? 0) + 1 };
+  order.lastDownloadAt = new Date().toISOString();
+  await saveOrder(order);
+  const ticket = signToken({ o: order.id, f: kind, exp: Math.floor(Date.now() / 1000) + TICKET_SECONDS });
+  return new Response(null, {
+    status: 303,
+    headers: { Location: `/.netlify/functions/download?d=${encodeURIComponent(ticket)}`, 'Cache-Control': 'no-store' },
+  });
+}
+
+/** GET ?d=<ticket>: the file itself (already counted by the POST). */
+async function serve(ticket) {
+  const v = verifyToken(ticket);
+  if (v.error || typeof v.payload.f !== 'string') return json({ error: v.error ?? 'invalid' }, v.error === 'expired' ? 410 : 403);
+  const order = await getOrder(v.payload.o);
+  const kind = v.payload.f;
+  if (!order || !Object.hasOwn(order.files ?? {}, kind)) return json({ error: 'invalid' }, 403);
+
   const key = order.files[kind];
   const stamp = watermarked(order, key);
   const file = await booksStore().get(key, { type: stamp ? 'arrayBuffer' : 'stream' });
   if (!file) {
     console.error('download: missing blob', key);
-    return back('generic');
+    return json({ error: 'generic' }, 500);
   }
-
-  // Stamp before counting, so a failed watermark doesn't burn a download.
   let body = file;
   if (stamp) {
     try {
       body = await watermarkPdf(file, { email: order.email, ref: order.id.slice(-10), lang: order.lang });
     } catch (err) {
       console.error('download: watermark failed', order.id, err);
-      return back('generic');
+      return json({ error: 'generic' }, 500);
     }
   }
-
-  order.downloads = { ...order.downloads, [kind]: (order.downloads?.[kind] ?? 0) + 1 };
-  order.lastDownloadAt = new Date().toISOString();
-  await saveOrder(order);
 
   return new Response(body, {
     status: 200,
