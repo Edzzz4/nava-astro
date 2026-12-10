@@ -2,7 +2,8 @@
    GET  ?t=<token>          → JSON status for the download page
                               { title, expires, files: [{ key, label, remaining }] }
    POST t=<token>&file=<key> → counts the download, then 303 to
-                              GET ?d=<ticket> (signed, order + file, 10 minutes)
+                              GET ?d=<ticket> (signed, order + file, 10 minutes);
+                              with Accept: application/json → { url, remaining }
    GET  ?d=<ticket>         → the file, from the private "books" store.
    The GET step exists because iOS Safari re-requests a POST download
    with a plain GET: the ticket URL can be fetched again within its
@@ -75,8 +76,11 @@ async function deliver(req) {
   const token = String(form.get('t') ?? '');
   const kind = String(form.get('file') ?? '');
   const { order, error } = await check(token);
+  const wantsJson = (req.headers.get('accept') ?? '').includes('application/json');
   const back = (code) =>
-    new Response(null, {
+    wantsJson
+      ? json({ error: code }, code === 'limit' || code === 'expired' ? 410 : 403)
+      : new Response(null, {
       status: 303,
       headers: {
         Location: `/${order?.lang ?? 'it'}/download/?e=${code}#t=${encodeURIComponent(token)}`,
@@ -94,9 +98,13 @@ async function deliver(req) {
   order.lastDownloadAt = new Date().toISOString();
   await saveOrder(order);
   const ticket = signToken({ o: order.id, f: kind, exp: Math.floor(Date.now() / 1000) + TICKET_SECONDS });
+  const url = `/.netlify/functions/download?d=${encodeURIComponent(ticket)}`;
+  // The download page asks via fetch and then navigates to the ticket URL
+  // itself (iOS Safari must only ever see a GET); plain form posts get a 303.
+  if (wantsJson) return json({ url, remaining: Math.max(0, MAX_DOWNLOADS - order.downloads[kind]) });
   return new Response(null, {
     status: 303,
-    headers: { Location: `/.netlify/functions/download?d=${encodeURIComponent(ticket)}`, 'Cache-Control': 'no-store' },
+    headers: { Location: url, 'Cache-Control': 'no-store' },
   });
 }
 
